@@ -4,6 +4,51 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>カジノ・ロジカ (CASINO LOGICA) - 総合テーブル＆ダイスカジノ</title>
+<link id="appFavicon" rel="icon" type="image/png" href="">
+<link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
+<link id="appleTouchIconPre" rel="apple-touch-icon-precomposed" href="">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="カジノ・ロジカ">
+<script>
+(function(){
+  try {
+    var c = document.createElement('canvas');
+    c.width = 180; c.height = 180;
+    var ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(180 / 1024, 180 / 1024);
+    var W = 1024, H = 1024;
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0.0, '#4c1d95'); bg.addColorStop(0.5, '#881337'); bg.addColorStop(1.0, '#b45309');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    function drawIsoPip(origin, axisU, axisV, u, v, radius, color) {
+      var px = origin.x + u * axisU.x + v * axisV.x;
+      var py = origin.y + u * axisU.y + v * axisV.y;
+      ctx.save(); ctx.translate(px, py);
+      ctx.transform(axisU.x / 100, axisU.y / 100, axisV.x / 100, axisV.y / 100, 0, 0);
+      ctx.beginPath(); ctx.arc(0, 0, radius * 100, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill(); ctx.restore();
+    }
+    var cx = 512, cy = 528, S = 285, cos30 = Math.cos(Math.PI / 6), sin30 = Math.sin(Math.PI / 6);
+    var C = { x: cx, y: cy }, T = { x: cx, y: cy - S }, TR = { x: cx + S * cos30, y: cy - S * sin30 },
+        BR = { x: cx + S * cos30, y: cy + S * sin30 }, B = { x: cx, y: cy + S },
+        BL = { x: cx - S * cos30, y: cy + S * sin30 }, TL = { x: cx - S * cos30, y: cy - S * sin30 };
+    ctx.beginPath(); ctx.moveTo(T.x, T.y); ctx.lineTo(TR.x, TR.y); ctx.lineTo(C.x, C.y); ctx.lineTo(TL.x, TL.y); ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(TL.x, TL.y); ctx.lineTo(C.x, C.y); ctx.lineTo(B.x, B.y); ctx.lineTo(BL.x, BL.y); ctx.closePath(); ctx.fillStyle = '#e2e8f0'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(C.x, C.y); ctx.lineTo(TR.x, TR.y); ctx.lineTo(BR.x, BR.y); ctx.lineTo(B.x, B.y); ctx.closePath(); ctx.fillStyle = '#94a3b8'; ctx.fill();
+    drawIsoPip({ x: (T.x + C.x) / 2, y: (T.y + C.y) / 2 }, { x: (TR.x - T.x) * 0.5, y: (TR.y - T.y) * 0.5 }, { x: (TL.x - T.x) * 0.5, y: (TL.y - T.y) * 0.5 }, 0, 0, 0.42, '#dc2626');
+    var lO = { x: (TL.x + B.x) / 2, y: (TL.y + B.y) / 2 }, lU = { x: (C.x - TL.x) * 0.5, y: (C.y - TL.y) * 0.5 }, lV = { x: (BL.x - TL.x) * 0.5, y: (BL.y - TL.y) * 0.5 };
+    drawIsoPip(lO, lU, lV, -0.5, -0.5, 0.21, '#1e293b'); drawIsoPip(lO, lU, lV, 0, 0, 0.21, '#1e293b'); drawIsoPip(lO, lU, lV, 0.5, 0.5, 0.21, '#1e293b');
+    var rO = { x: (C.x + BR.x) / 2, y: (C.y + BR.y) / 2 }, rU = { x: (TR.x - C.x) * 0.5, y: (TR.y - C.y) * 0.5 }, rV = { x: (B.x - C.x) * 0.5, y: (B.y - C.y) * 0.5 };
+    [[-0.5,-0.5],[0.5,-0.5],[0,0],[-0.5,0.5],[0.5,0.5]].forEach(function(p){ drawIsoPip(rO, rU, rV, p[0], p[1], 0.20, '#1e293b'); });
+    var pngUrl = c.toDataURL('image/png');
+    document.getElementById('appleTouchIcon').href = pngUrl;
+    document.getElementById('appleTouchIconPre').href = pngUrl;
+    document.getElementById('appFavicon').href = pngUrl;
+  } catch (e) {}
+})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -2496,6 +2541,12 @@ html, body {
       </button>
     </div>
 
+
+    <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px;">
+      <button type="button" class="back-btn" style="font-size:0.78rem; padding:6px 14px;" onclick="openLogicaTransferModal()">📲 セーブ引き継ぎ（コピー／復元）</button>
+      <button type="button" class="back-btn" style="font-size:0.78rem; padding:6px 14px;" onclick="logicaForceReload()">🔄 最新に更新</button>
+    </div>
+
     <!-- ⚠️ 借金返済ノルマ警告バナー（借りたチップを溶かして破産中のみ表示） -->
     <div id="titleDebtLockNotice" style="display:none; max-width:520px; width:100%; margin:14px auto 0; background:rgba(127,29,29,0.92); border:3px solid #fca5a5; border-radius:18px; padding:12px 14px; text-align:center; font-size:0.84rem; font-weight:900; color:#fef2f2; box-shadow:0 6px 18px rgba(0,0,0,0.6);">
       ⚠️ <strong>借金返済ノルマ発動中！</strong><br>
@@ -2537,6 +2588,7 @@ html, body {
         <div class="yokai-btn-arrow">▶</div>
       </button>
     </div>
+
   </section>
 
   <!-- ========================================================================
@@ -2811,6 +2863,7 @@ html, body {
         <div class="yokai-btn-arrow">▶</div>
       </button>
     </div>
+
   </section>
 
   <!-- ========================================================================
@@ -2855,6 +2908,7 @@ html, body {
         <div class="yokai-btn-arrow">▶</div>
       </button>
     </div>
+
   </section>
 
   <!-- ========================================================================
@@ -2888,6 +2942,7 @@ html, body {
         <div class="yokai-btn-arrow">▶</div>
       </button>
     </div>
+
   </section>
 
   <!-- ========================================================================
@@ -2921,6 +2976,7 @@ html, body {
         <div class="yokai-btn-arrow">▶</div>
       </button>
     </div>
+
   </section>
 
   <!-- ========================================================================
@@ -3924,6 +3980,8 @@ html, body {
     <!-- フレンド(2P)チップリセット・データ管理 -->
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
       <button class="back-btn" style="background:#fef08a; border-color:#854d0e;" onclick="openNameChangeModal()">✏️ プレイヤー名を変更する</button>
+      <button class="back-btn" style="background:#e0f2fe; color:#0369a1; border-color:#0284c7;" onclick="openLogicaTransferModal()">📲 セーブデータ引き継ぎ</button>
+      <button class="back-btn" style="background:#dcfce7; color:#166534; border-color:#16a34a;" onclick="logicaForceReload()">🔄 アプリを最新に更新</button>
       <button class="back-btn" onclick="resetP2Chips()">🔄 フレンド(2P〜4P)のチップを100に戻す</button>
       <button class="back-btn" style="background:#fee2e2; color:#991b1b; border-color:#f87171;" onclick="resetAllCasinoData()">🗑️ セーブデータ初期化</button>
     </div>
@@ -14302,6 +14360,168 @@ window.addEventListener('DOMContentLoaded', () => {
   initBgCanvas();
   loadState();
 });
+</script>
+
+<!-- 📲 セーブデータ引き継ぎモーダル -->
+<style>
+  .logica-tr-backdrop { position:fixed; inset:0; background:rgba(11,16,38,0.82); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:99999; padding:16px; }
+  .logica-tr-backdrop.open { display:flex; }
+  .logica-tr-card { width:100%; max-width:460px; background:#17204a; color:#f8fafc; border-radius:18px; border:3px solid #facc15; box-shadow:0 20px 50px rgba(0,0,0,0.65); overflow:hidden; font-family:inherit; }
+  .logica-tr-head { background:linear-gradient(135deg,#b45309,#eab308); color:#1e1b4b; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; font-weight:900; font-size:1rem; }
+  .logica-tr-close { background:rgba(0,0,0,0.18); border:none; color:#1e1b4b; width:28px; height:28px; border-radius:8px; cursor:pointer; font-weight:900; }
+  .logica-tr-body { padding:16px; display:flex; flex-direction:column; gap:12px; font-size:0.86rem; }
+  .logica-tr-box { background:#0b1026; border:1.5px solid rgba(250,204,21,0.35); border-radius:12px; padding:12px; }
+  .logica-tr-title { font-weight:900; color:#fef08a; margin-bottom:4px; }
+  .logica-tr-desc { font-size:0.78rem; color:#cbd5e1; margin-bottom:8px; line-height:1.45; }
+  .logica-tr-btn { width:100%; padding:10px 12px; border:none; border-radius:10px; font-weight:900; cursor:pointer; font-size:0.88rem; color:#fff; background:#2563eb; }
+  .logica-tr-btn.import { background:#9333ea; margin-top:8px; }
+  .logica-tr-ta { width:100%; min-height:84px; padding:8px; border-radius:8px; border:1.5px solid #475569; font-size:0.76rem; font-family:monospace; color:#f8fafc; background:#020617; resize:vertical; user-select:text; -webkit-user-select:text; }
+  .logica-tr-msg { font-size:0.78rem; font-weight:800; min-height:1.2em; color:#4ade80; }
+  .logica-tr-msg.err { color:#f87171; }
+</style>
+<div id="logicaTransferModal" class="logica-tr-backdrop" onclick="if(event.target===this) closeLogicaTransferModal()">
+  <div class="logica-tr-card">
+    <div class="logica-tr-head">
+      <span>📲 セーブデータ引き継ぎ</span>
+      <button type="button" class="logica-tr-close" onclick="closeLogicaTransferModal()">✕</button>
+    </div>
+    <div class="logica-tr-body">
+      <div class="logica-tr-box">
+        <div class="logica-tr-title">1️⃣ 書き出し（クリップボードにコピー）</div>
+        <div class="logica-tr-desc">現在のチップ・戦績・フレンド設定（localStorage）をJSON形式でコピーします。</div>
+        <button type="button" class="logica-tr-btn" onclick="exportLogicaSaveData()">📋 セーブデータをコピー</button>
+      </div>
+      <div class="logica-tr-box">
+        <div class="logica-tr-title">2️⃣ 読み込み（貼り付けて復元）</div>
+        <div class="logica-tr-desc">コピーしたJSON文字列を下に貼り付けて「復元してリロード」を押してください。</div>
+        <textarea id="logicaTransferTextarea" class="logica-tr-ta" placeholder="ここにコピーしたセーブデータ（JSON）を貼り付け..."></textarea>
+        <button type="button" class="logica-tr-btn import" onclick="importLogicaSaveData()">📥 貼り付けたデータで復元（リロード）</button>
+      </div>
+      <button type="button" class="logica-tr-btn" style="background:#059669;" onclick="logicaForceReload()">🔄 アプリを最新に更新（再読み込み）</button>
+      <div id="logicaTransferMsg" class="logica-tr-msg"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var APP_ID = 'casino_logica';
+  var ALLOWED_KEYS = ['casino_logica_save_v1', 'casino_logica_prod_backup_v1', 'casino_logica_work_session', 'casino_logica_ninedice_best_v1'];
+  function setMsg(text, isErr) {
+    var el = document.getElementById('logicaTransferMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'logica-tr-msg' + (isErr ? ' err' : '');
+  }
+  window.openLogicaTransferModal = function() {
+    var m = document.getElementById('logicaTransferModal');
+    var ta = document.getElementById('logicaTransferTextarea');
+    if (ta) ta.value = '';
+    setMsg('', false);
+    if (m) m.classList.add('open');
+  };
+  window.closeLogicaTransferModal = function() {
+    var m = document.getElementById('logicaTransferModal');
+    if (m) m.classList.remove('open');
+  };
+  function copyTextFallback(text) {
+    var ta = document.getElementById('logicaTransferTextarea');
+    if (ta) { ta.value = text; ta.focus(); ta.select(); try { ta.setSelectionRange(0, text.length); } catch(_){} }
+    try {
+      if (document.execCommand('copy')) {
+        setMsg('✅ クリップボードにコピーしました！移行先で貼り付けてください。', false);
+        return;
+      }
+    } catch(_) {}
+    setMsg('📋 上の欄にデータを出力しました。全選択してコピーしてください。', false);
+  }
+  window.exportLogicaSaveData = function() {
+    try {
+      if (typeof saveState === 'function') saveState();
+      var data = {};
+      for (var i = 0; i < ALLOWED_KEYS.length; i++) {
+        var k = ALLOWED_KEYS[i];
+        var v = localStorage.getItem(k);
+        if (v !== null) data[k] = v;
+      }
+      var payload = JSON.stringify({ app: APP_ID, version: 1, exportedAt: new Date().toISOString(), data: data });
+      var ta = document.getElementById('logicaTransferTextarea');
+      if (ta) ta.value = payload;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(function() {
+          setMsg('✅ クリップボードにコピーしました！移行先で貼り付けてください。', false);
+        }).catch(function() { copyTextFallback(payload); });
+      } else {
+        copyTextFallback(payload);
+      }
+    } catch (e) {
+      setMsg('❌ 書き出しに失敗しました。', true);
+    }
+  };
+  window.importLogicaSaveData = function() {
+    var ta = document.getElementById('logicaTransferTextarea');
+    var raw = ta ? ta.value.trim() : '';
+    if (!raw) { setMsg('⚠️ セーブデータを貼り付けてください。', true); return; }
+    if (raw.length > 500000) { setMsg('❌ データサイズが大きすぎます。', true); return; }
+    try {
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid');
+      var dataMap = null;
+      if (parsed.app && parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data)) {
+        if (parsed.app !== APP_ID) {
+          setMsg('❌ 別ゲーム（' + String(parsed.app) + '）のデータです。', true);
+          return;
+        }
+        dataMap = parsed.data;
+      } else if (parsed.chips !== undefined || parsed.playerName !== undefined) {
+        dataMap = { casino_logica_save_v1: raw };
+      } else {
+        throw new Error('unknown');
+      }
+      var restoredCount = 0;
+      for (var i = 0; i < ALLOWED_KEYS.length; i++) {
+        var k = ALLOWED_KEYS[i];
+        if (Object.prototype.hasOwnProperty.call(dataMap, k) && typeof dataMap[k] === 'string') {
+          localStorage.setItem(k, dataMap[k]);
+          restoredCount++;
+        }
+      }
+      if (restoredCount === 0) {
+        setMsg('⚠️ 復元可能なデータが見つかりませんでした。', true);
+        return;
+      }
+      setMsg('🎉 復元しました！ページを再読み込みします...', false);
+      setTimeout(function() { location.reload(); }, 400);
+    } catch (e) {
+      setMsg('❌ 無効なデータ形式です。コピーしたJSONをそのまま貼り付けてください。', true);
+    }
+  };
+  window.logicaForceReload = function() {
+    try { if (typeof saveState === 'function') saveState(); } catch(_) {}
+    try {
+      if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+          regs.forEach(function(r) { try { r.update(); } catch(_) {} });
+        }).catch(function(){});
+      }
+      if (window.caches && caches.keys) {
+        caches.keys().then(function(keys) {
+          keys.forEach(function(k) { try { caches.delete(k); } catch(_) {} });
+        }).catch(function(){});
+      }
+    } catch(_) {}
+    setTimeout(function() {
+      try {
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          var u = new URL(window.location.href);
+          u.searchParams.set('_v', String(Date.now()));
+          window.location.replace(u.toString());
+          return;
+        }
+      } catch(_) {}
+      window.location.reload();
+    }, 120);
+  };
+})();
 </script>
 </body>
 </html>
